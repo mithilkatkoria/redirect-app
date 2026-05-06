@@ -1,0 +1,532 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Redirect</title>
+<style>
+  @import url('https://fonts.googleapis.com/css2?family=DM+Mono:wght@300;400;500&family=Syne:wght@700;800&display=swap');
+
+  :root {
+    --bg: #0a0a0f;
+    --surface: #111118;
+    --border: #1e1e2e;
+    --accent: #7c3aed;
+    --accent2: #06b6d4;
+    --danger: #ef4444;
+    --success: #10b981;
+    --text: #e2e8f0;
+    --muted: #4a5568;
+    --glow: rgba(124, 58, 237, 0.3);
+  }
+
+  * { margin: 0; padding: 0; box-sizing: border-box; }
+
+  body {
+    background: var(--bg);
+    color: var(--text);
+    font-family: 'DM Mono', monospace;
+    min-height: 100vh;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    overflow: hidden;
+  }
+
+  /* ── Grid background ── */
+  body::before {
+    content: '';
+    position: fixed;
+    inset: 0;
+    background-image:
+      linear-gradient(rgba(124,58,237,0.04) 1px, transparent 1px),
+      linear-gradient(90deg, rgba(124,58,237,0.04) 1px, transparent 1px);
+    background-size: 40px 40px;
+    pointer-events: none;
+    z-index: 0;
+  }
+
+  /* ── Glow orb ── */
+  body::after {
+    content: '';
+    position: fixed;
+    top: -20%;
+    left: 50%;
+    transform: translateX(-50%);
+    width: 600px;
+    height: 600px;
+    border-radius: 50%;
+    background: radial-gradient(circle, rgba(124,58,237,0.12) 0%, transparent 70%);
+    pointer-events: none;
+    z-index: 0;
+    animation: pulse 6s ease-in-out infinite;
+  }
+
+  @keyframes pulse {
+    0%, 100% { opacity: 0.6; transform: translateX(-50%) scale(1); }
+    50% { opacity: 1; transform: translateX(-50%) scale(1.1); }
+  }
+
+  /* ──────────────────────────────
+     ADMIN PANEL
+  ────────────────────────────── */
+  #admin-panel {
+    position: relative;
+    z-index: 10;
+    width: 100%;
+    max-width: 520px;
+    padding: 20px;
+    animation: fadeUp 0.6s ease both;
+  }
+
+  @keyframes fadeUp {
+    from { opacity: 0; transform: translateY(24px); }
+    to   { opacity: 1; transform: translateY(0); }
+  }
+
+  .logo-row {
+    display: flex;
+    align-items: center;
+    gap: 12px;
+    margin-bottom: 40px;
+  }
+
+  .logo-icon {
+    width: 36px;
+    height: 36px;
+    border-radius: 8px;
+    background: linear-gradient(135deg, var(--accent), var(--accent2));
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    font-size: 16px;
+    box-shadow: 0 0 20px var(--glow);
+  }
+
+  .logo-text {
+    font-family: 'Syne', sans-serif;
+    font-size: 18px;
+    font-weight: 800;
+    letter-spacing: -0.02em;
+    background: linear-gradient(90deg, var(--text), var(--muted));
+    -webkit-background-clip: text;
+    -webkit-text-fill-color: transparent;
+  }
+
+  .card {
+    background: var(--surface);
+    border: 1px solid var(--border);
+    border-radius: 16px;
+    padding: 36px;
+    position: relative;
+    overflow: hidden;
+  }
+
+  .card::before {
+    content: '';
+    position: absolute;
+    top: 0; left: 0; right: 0;
+    height: 1px;
+    background: linear-gradient(90deg, transparent, rgba(124,58,237,0.6), transparent);
+  }
+
+  .card-title {
+    font-family: 'Syne', sans-serif;
+    font-size: 22px;
+    font-weight: 800;
+    letter-spacing: -0.03em;
+    margin-bottom: 6px;
+  }
+
+  .card-sub {
+    font-size: 11px;
+    color: var(--muted);
+    letter-spacing: 0.08em;
+    text-transform: uppercase;
+    margin-bottom: 32px;
+  }
+
+  label {
+    display: block;
+    font-size: 11px;
+    letter-spacing: 0.1em;
+    text-transform: uppercase;
+    color: var(--muted);
+    margin-bottom: 8px;
+  }
+
+  .input-wrap {
+    position: relative;
+    margin-bottom: 20px;
+  }
+
+  input[type="password"],
+  input[type="text"],
+  input[type="url"] {
+    width: 100%;
+    background: var(--bg);
+    border: 1px solid var(--border);
+    border-radius: 10px;
+    padding: 14px 16px;
+    font-family: 'DM Mono', monospace;
+    font-size: 13px;
+    color: var(--text);
+    outline: none;
+    transition: border-color 0.2s, box-shadow 0.2s;
+  }
+
+  input:focus {
+    border-color: var(--accent);
+    box-shadow: 0 0 0 3px rgba(124,58,237,0.15);
+  }
+
+  .toggle-pw {
+    position: absolute;
+    right: 14px;
+    top: 50%;
+    transform: translateY(-50%);
+    background: none;
+    border: none;
+    color: var(--muted);
+    cursor: pointer;
+    font-size: 14px;
+    padding: 4px;
+    transition: color 0.2s;
+  }
+
+  .toggle-pw:hover { color: var(--text); }
+
+  .btn {
+    width: 100%;
+    padding: 14px;
+    border-radius: 10px;
+    border: none;
+    font-family: 'DM Mono', monospace;
+    font-size: 13px;
+    font-weight: 500;
+    letter-spacing: 0.05em;
+    cursor: pointer;
+    transition: all 0.2s;
+    position: relative;
+    overflow: hidden;
+  }
+
+  .btn-primary {
+    background: linear-gradient(135deg, var(--accent), #6d28d9);
+    color: #fff;
+    box-shadow: 0 4px 20px rgba(124,58,237,0.35);
+  }
+
+  .btn-primary:hover {
+    transform: translateY(-1px);
+    box-shadow: 0 6px 28px rgba(124,58,237,0.5);
+  }
+
+  .btn-primary:active { transform: translateY(0); }
+
+  .btn-success {
+    background: linear-gradient(135deg, var(--success), #059669);
+    color: #fff;
+    box-shadow: 0 4px 20px rgba(16,185,129,0.3);
+  }
+
+  .btn-success:hover {
+    transform: translateY(-1px);
+    box-shadow: 0 6px 28px rgba(16,185,129,0.45);
+  }
+
+  .btn-danger {
+    background: none;
+    border: 1px solid var(--border);
+    color: var(--muted);
+    font-size: 11px;
+    padding: 10px;
+    width: auto;
+    letter-spacing: 0.08em;
+    margin-top: 16px;
+  }
+
+  .btn-danger:hover {
+    border-color: var(--danger);
+    color: var(--danger);
+  }
+
+  .alert {
+    padding: 12px 16px;
+    border-radius: 8px;
+    font-size: 12px;
+    margin-bottom: 20px;
+    letter-spacing: 0.02em;
+    animation: slideIn 0.3s ease;
+  }
+
+  @keyframes slideIn {
+    from { opacity: 0; transform: translateY(-6px); }
+    to   { opacity: 1; transform: translateY(0); }
+  }
+
+  .alert-error {
+    background: rgba(239,68,68,0.1);
+    border: 1px solid rgba(239,68,68,0.25);
+    color: #fca5a5;
+  }
+
+  .alert-success {
+    background: rgba(16,185,129,0.1);
+    border: 1px solid rgba(16,185,129,0.25);
+    color: #6ee7b7;
+  }
+
+  /* Current URL display */
+  .current-url {
+    background: var(--bg);
+    border: 1px solid var(--border);
+    border-radius: 8px;
+    padding: 12px 16px;
+    margin-bottom: 24px;
+    font-size: 11px;
+    color: var(--muted);
+    display: flex;
+    align-items: center;
+    gap: 10px;
+  }
+
+  .current-url span.label { font-size: 10px; text-transform: uppercase; letter-spacing: 0.1em; white-space: nowrap; }
+  .current-url span.url-val { color: var(--accent2); overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+
+  .dot {
+    width: 6px; height: 6px;
+    border-radius: 50%;
+    background: var(--success);
+    flex-shrink: 0;
+    box-shadow: 0 0 6px var(--success);
+    animation: blink 2s ease infinite;
+  }
+
+  @keyframes blink {
+    0%, 100% { opacity: 1; }
+    50% { opacity: 0.3; }
+  }
+
+  .divider {
+    height: 1px;
+    background: var(--border);
+    margin: 28px 0;
+  }
+
+  .footer-row {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    margin-top: 20px;
+  }
+
+  .status-badge {
+    font-size: 10px;
+    letter-spacing: 0.08em;
+    text-transform: uppercase;
+    color: var(--muted);
+    display: flex;
+    align-items: center;
+    gap: 6px;
+  }
+
+  /* Shake animation for wrong password */
+  @keyframes shake {
+    0%, 100% { transform: translateX(0); }
+    20% { transform: translateX(-6px); }
+    40% { transform: translateX(6px); }
+    60% { transform: translateX(-4px); }
+    80% { transform: translateX(4px); }
+  }
+
+  .shake { animation: shake 0.4s ease; }
+
+  /* Hidden */
+  .hidden { display: none !important; }
+</style>
+</head>
+<body>
+
+<div id="admin-panel" class="hidden">
+
+  <!-- LOGIN VIEW -->
+  <div id="login-view">
+    <div class="logo-row">
+      <div class="logo-icon">⚡</div>
+      <span class="logo-text">REDIRECTOR</span>
+    </div>
+
+    <div class="card">
+      <div class="card-title">Admin Access</div>
+      <div class="card-sub">Restricted area — authorised only</div>
+
+      <div id="login-error" class="alert alert-error hidden"></div>
+
+      <label>Password</label>
+      <div class="input-wrap">
+        <input type="password" id="pw-input" placeholder="Enter password" autocomplete="off" />
+        <button class="toggle-pw" onclick="togglePw()" title="Show/hide">👁</button>
+      </div>
+
+      <button class="btn btn-primary" onclick="doLogin()">Authenticate →</button>
+    </div>
+  </div>
+
+  <!-- DASHBOARD VIEW -->
+  <div id="dashboard-view" class="hidden">
+    <div class="logo-row">
+      <div class="logo-icon">⚡</div>
+      <span class="logo-text">REDIRECTOR</span>
+    </div>
+
+    <div class="card">
+      <div class="card-title">Redirect Control</div>
+      <div class="card-sub">Live configuration panel</div>
+
+      <div id="save-alert" class="alert alert-success hidden"></div>
+
+      <div class="current-url" id="current-url-display">
+        <div class="dot"></div>
+        <span class="label">Live →</span>
+        <span class="url-val" id="current-url-val">No URL set</span>
+      </div>
+
+      <label>New Redirect URL</label>
+      <div class="input-wrap">
+        <input type="url" id="url-input" placeholder="https://example.com" />
+      </div>
+
+      <button class="btn btn-success" onclick="saveURL()">Save & Activate ✓</button>
+
+      <div class="divider"></div>
+
+      <div class="footer-row">
+        <span class="status-badge">
+          <span class="dot"></span>
+          Redirect active
+        </span>
+        <button class="btn btn-danger" onclick="doLogout()">↩ Sign out</button>
+      </div>
+    </div>
+  </div>
+
+</div>
+
+<script>
+  const PASSWORD = "5yt67iu8.mithil";
+  const STORAGE_KEY = "redirect_target_url";
+  const SESSION_KEY = "admin_authed";
+
+  // ── Routing ──────────────────────────────────────────
+  function init() {
+    const path = window.location.pathname.replace(/\/+$/, '');
+
+    if (path === '/admin') {
+      showAdmin();
+    } else {
+      // Instant redirect — no UI shown
+      const url = localStorage.getItem(STORAGE_KEY);
+      if (url) {
+        window.location.replace(url);
+      } else {
+        // Fallback: no URL set, show minimal message
+        document.body.innerHTML = `
+          <div style="font-family:monospace;color:#4a5568;text-align:center;padding:60px 20px;position:relative;z-index:10">
+            <div style="font-size:13px;letter-spacing:.1em;text-transform:uppercase">No redirect configured</div>
+            <div style="margin-top:10px;font-size:11px"><a href="/admin" style="color:#7c3aed;text-decoration:none">→ Go to admin</a></div>
+          </div>`;
+        // keep the grid background visible
+        document.body.style.display = 'flex';
+        document.body.style.alignItems = 'center';
+        document.body.style.justifyContent = 'center';
+        document.body.style.minHeight = '100vh';
+      }
+    }
+  }
+
+  function showAdmin() {
+    document.getElementById('admin-panel').classList.remove('hidden');
+
+    if (sessionStorage.getItem(SESSION_KEY) === '1') {
+      showDashboard();
+    }
+  }
+
+  // ── Auth ─────────────────────────────────────────────
+  function doLogin() {
+    const val = document.getElementById('pw-input').value;
+    if (val === PASSWORD) {
+      sessionStorage.setItem(SESSION_KEY, '1');
+      showDashboard();
+    } else {
+      const card = document.querySelector('.card');
+      card.classList.remove('shake');
+      void card.offsetWidth; // reflow
+      card.classList.add('shake');
+
+      const err = document.getElementById('login-error');
+      err.textContent = 'Incorrect password. Access denied.';
+      err.classList.remove('hidden');
+      document.getElementById('pw-input').value = '';
+      setTimeout(() => err.classList.add('hidden'), 3000);
+    }
+  }
+
+  function doLogout() {
+    sessionStorage.removeItem(SESSION_KEY);
+    document.getElementById('dashboard-view').classList.add('hidden');
+    document.getElementById('login-view').classList.remove('hidden');
+    document.getElementById('pw-input').value = '';
+  }
+
+  // ── Dashboard ─────────────────────────────────────────
+  function showDashboard() {
+    document.getElementById('login-view').classList.add('hidden');
+    document.getElementById('dashboard-view').classList.remove('hidden');
+    refreshCurrentURL();
+  }
+
+  function refreshCurrentURL() {
+    const url = localStorage.getItem(STORAGE_KEY) || 'No URL configured';
+    document.getElementById('current-url-val').textContent = url;
+    if (localStorage.getItem(STORAGE_KEY)) {
+      document.getElementById('url-input').value = localStorage.getItem(STORAGE_KEY);
+    }
+  }
+
+  function saveURL() {
+    const input = document.getElementById('url-input').value.trim();
+    if (!input) return;
+
+    // Auto-add https:// if missing
+    const url = input.startsWith('http://') || input.startsWith('https://')
+      ? input
+      : 'https://' + input;
+
+    localStorage.setItem(STORAGE_KEY, url);
+    refreshCurrentURL();
+
+    const alert = document.getElementById('save-alert');
+    alert.textContent = `✓ Redirect saved → ${url}`;
+    alert.classList.remove('hidden');
+    setTimeout(() => alert.classList.add('hidden'), 3500);
+  }
+
+  // ── Helpers ───────────────────────────────────────────
+  function togglePw() {
+    const inp = document.getElementById('pw-input');
+    inp.type = inp.type === 'password' ? 'text' : 'password';
+  }
+
+  document.addEventListener('keydown', e => {
+    if (e.key === 'Enter') {
+      if (!document.getElementById('login-view').classList.contains('hidden')) doLogin();
+      else if (!document.getElementById('dashboard-view').classList.contains('hidden')) saveURL();
+    }
+  });
+
+  init();
+</script>
+</body>
+</html>
